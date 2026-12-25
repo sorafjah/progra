@@ -1,0 +1,35 @@
+THIRD-PARTY NOTICES － ロボットにおねがい (progra)
+
+このアプリに入っている、または制作に使ったもの
+================================================
+
+■ 声（voice/ の MP3）
+chibi-tts / chibi-runtime
+  Copyright 2026 Sakasegawa (simulacra-inc)
+  Apache License 2.0（全文: voice/LICENSE.txt）
+  https://github.com/simulacra-inc/chibi-tts
+  https://github.com/simulacra-inc/chibi-runtime
+chibi-yomi（読みとアクセントの推定）
+  simulacra-inc / Apache License 2.0
+  https://huggingface.co/simulacra-inc/chibi-yomi
+「おねえさん」「ささやき」の声（chibi-tts の add-voice で学習したモデル）
+  Copyright 2026 Sakasegawa / Apache License 2.0
+
+入れているのは、これらのモデルで作った音声です。モデル本体は入れていません。
+作った音声は、無音を整え、音量をそろえ、MP3 に変換しました。
+「みお」「やまと」は説明文から設計された声で、実在の人物の声ではありません。
+
+■ 文字（fonts/）
+BIZ UDPGothic
+  Copyright 2022 The BIZ UDGothic Project Authors
+  (https://github.com/googlefonts/morisawa-biz-ud-gothic)
+  SIL Open Font License 1.1（全文: fonts/OFL.txt）
+変更点: このアプリで使う文字だけを取り出し、WOFF2 にまとめました。
+
+■ chibi-tts の制作に使われたもの（このアプリには入っていません。chibi-tts の公開情報による）
+tiny-voca … Muhammed Nazeem (n4ze3m) / Apache License 2.0
+Irodori-TTS v4.1-Small, Semantic-DACVAE-Japanese-32dim … Aratako / MIT License
+japanese-hubert-base-phoneme-ctc-v4 … prj-beatrice / Apache License 2.0
+torchfcpe … MIT License
+Qwen3-ASR-1.7B … Qwen / Apache License 2.0
+Haqumei 0.12.4 … Apache License 2.0（辞書 naist-jdic, UniDic, Open JTalk は BSD-3-Clause）

@@ -6,8 +6,11 @@
   const plain = s => s.replace(/\{([^|]+)\|([^}]+)\}/g, '$1');
   /* ---- 設定と記録（この端末の中だけ） ---- */
   const KEY = 'robot-onegai-1';
-  let st = { level: 1, predict: true, voice: true, sound: true, slow: false, seen: false, done: {} };
+  let st = { level: 1, predict: true, voice: 'none', autoRead: true, sound: true, slow: false, seen: false, done: {} };
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+  const VOICES = [['none', 'なし'], ['mio', 'みお'], ['yamato', 'やまと'], ['oneesan', 'おねえさん'], ['sasayaki', 'ささやき']];
+  if (!VOICES.some(v => v[0] === st.voice)) st.voice = 'none';
+  const voiceUI = () => document.body.classList.toggle('novoice', st.voice === 'none'); voiceUI();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
   /* ---- 声と音 ---- */
   const vEl = new Audio(); let vTok = 0, vLock = true; const miss = new Set();
@@ -15,11 +18,10 @@
   /* iPad・iPhone は、最初のタップの中で一度鳴らしておかないと、あとから鳴らせない */
   addEventListener('pointerup', () => { if (!vLock) return; vLock = false; if (!vEl.src) { vEl.src = VBASE + 'silent.mp3'; vEl.play().catch(() => { vLock = true; }); } }, true);
   const sentences = s => (plain(s).match(/(?:「[^」]*」|[^。！？])+[。！？]?/g) || []).map(x => x.trim()).filter(Boolean);
-  function device(s) { return new Promise(ok => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(kana(s)); u.lang = 'ja-JP'; u.onend = u.onerror = ok; speechSynthesis.speak(u); setTimeout(ok, 6000); } catch (e) { ok(); } }); }
-  function clip(n) { return new Promise(ok => { const done = () => { clearTimeout(tm); if (vEl.onended === done) vEl.onended = vEl.onerror = null; ok(); }; const tm = setTimeout(done, 9000); vEl.onended = vEl.onerror = done; vEl.src = VBASE + n + '.mp3'; vEl.play().catch(done); }); }
-  async function speak(s) { hush(); const tk = ++vTok; for (const x of sentences(s)) { if (tk !== vTok) return; const n = VOICE[x]; if (n) await clip(n); else { miss.add(x); await device(x); } } }
-  const hush = () => { vTok++; try { vEl.pause(); speechSynthesis.cancel(); } catch (e) { } };
-  const auto = s => st.voice ? speak(s) : Promise.resolve();
+  function clip(n) { return new Promise(ok => { const done = () => { clearTimeout(tm); if (vEl.onended === done) vEl.onended = vEl.onerror = null; ok(); }; const tm = setTimeout(done, 9000); vEl.onended = vEl.onerror = done; vEl.src = VBASE + st.voice + '/' + n + '.mp3'; vEl.play().catch(done); }); }
+  async function speak(s) { hush(); if (st.voice === 'none') return; const tk = ++vTok; for (const x of sentences(s)) { if (tk !== vTok) return; const n = VOICE[x]; if (n) await clip(n); else miss.add(x); } }
+  const hush = () => { vTok++; try { vEl.pause(); } catch (e) { } };
+  const auto = s => st.voice !== 'none' && st.autoRead ? speak(s) : Promise.resolve();
   let ac;
   function tone(list) { if (!st.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); list.forEach(([f, at, d, ty]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = ty || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); }); } catch (e) { } }
   const SFX = { put: () => tone([[520, 0, .09]]), off: () => tone([[330, 0, .09]]), step: () => tone([[440, 0, .1], [660, .07, .1]]), odd: () => tone([[300, 0, .16, 'sine'], [225, .15, .3, 'sine']]), don: () => tone([[110, 0, .3, 'sine'], [82, .02, .35]]), pan: () => tone([[1250, 0, .06, 'square'], [900, .01, .09]]), jump: () => tone([[392, 0, .12], [784, .1, .2]]), spin: () => tone([[523, 0, .1], [659, .1, .1], [784, .2, .1], [659, .3, .15]]), wave: () => tone([[659, 0, .15], [587, .18, .15], [659, .36, .2]]), right: () => tone([[440, 0, .1], [494, .16, .1], [523, .32, .12]]), left: () => tone([[523, 0, .1], [494, .16, .1], [440, .32, .12]]), flash: () => tone([[1047, 0, .12], [1319, .1, .12], [1568, .2, .3]]), ok: () => tone([[523, 0, .16], [659, .13, .16], [784, .26, .16], [1047, .39, .45]]) };
@@ -40,10 +42,10 @@
   /* ---- 表紙 ---- */
   function title() {
     show(`<main class="title"><canvas class="hero" aria-hidden="true"></canvas><div class="tbox"><h1>ロボットに<br>おねがい</h1><p>${R('はじめての プログラミング')}</p>
-      <button class="go" id="start">はじめる</button><button class="sub" id="how">${R('つかいかたを {見|み}る')}</button></div><button class="mini" id="teach">${R('{先生|せんせい}へ')}</button></main>`);
+      <button class="go" id="start">はじめる</button><button class="sub" id="how">${R('つかいかたを {見|み}る')}</button><button class="sub" id="vo"></button></div><div class="foot"><button id="cred">クレジット</button><button id="teach">${R('{先生|せんせい}へ')}</button></div></main>`);
     const seq = World.run('onigiri', { goal: {} }, ['rice', 'ume', 'nigiru', 'nori', 'plate']);
     live.push({ cv: $('.hero'), draw: (x, w, h, T) => { const a = T % 13, k = Math.floor(a / 2.1), s = seq.steps[k]; Art.scene(x, w, h, s ? { sc: 'onigiri', from: s.from, to: s.to, id: s.id, t: Math.min(1, (a - k * 2.1) / 1.7), T } : { sc: 'onigiri', to: seq.end, T, mood: 'happy' }); } });
-    on('#start', () => { SFX.put(); st.seen ? home() : howto(home); }); on('#how', () => howto(title)); on('#teach', teacher);
+    on('#start', () => { SFX.put(); st.seen ? home() : howto(home); }); on('#how', () => howto(title)); on('#teach', teacher); on('#cred', () => credits(title)); const lab = () => { if ($('#vo')) $('#vo').innerHTML = R('{声|こえ}：') + VOICES.find(v => v[0] === st.voice)[1]; }; lab(); on('#vo', () => voices(lab));
   }
 
   /* ---- つかいかた ---- */
@@ -230,7 +232,7 @@
   function landed() {
     if (G.mode !== 'run') return; const g = G, s = G.res.steps[G.at]; let talk = null; if (s.odd) { message(s.say, 'odd'); talk = auto(s.say); } else if (s.say && !G.N && G.p.slots !== 4) message(s.say);
     const next = () => { if (G !== g || g.mode !== 'run' || !$('#stage')) return; g.at + 1 < g.res.steps.length && !(g.closed && s.odd) ? stepTo(g.at + 1) : finish(); };
-    const wait = (s.odd ? 1300 : G.p.scene === 'drum' || G.p.free ? 30 : G.N && G.at >= railIdx().length ? 80 : G.p.slots === 4 ? 120 : 650) * (st.slow ? 1.5 : 1) / (G.fast || 1);
+    const wait = (s.odd ? (st.voice === 'none' ? 2200 : 1300) : G.p.scene === 'drum' || G.p.free ? 30 : G.N && G.at >= railIdx().length ? 80 : G.p.slots === 4 ? 120 : 650) * (st.slow ? 1.5 : 1) / (G.fast || 1);
     const w = new Promise(ok => setTimeout(ok, wait)); (G.fast || !talk ? w : Promise.all([w, talk])).then(next);
   }
   function finish() {
@@ -257,18 +259,40 @@
     <section class="ask"><h3>${R('{話|はな}してみよう')}</h3><p>${R(b.ask)}</p>${say(b.ask)}</section><button class="go" id="n">${nx ? `${ci + 2}　${R(nx.name)}へ` : R('えらぶ {画面|がめん}へ')}</button></main>`);
     on('#b', home); on('#n', () => nx ? play(ci + 1, 0) : home()); auto(b.head);
   }
+  /* ---- 声をえらぶ ---- */
+  function voices(done) {
+    over.innerHTML = `<div class="veil"><section class="vsel" role="dialog" aria-modal="true" aria-label="声をえらぶ"><h2>${R('{声|こえ}を えらぶ')}</h2><div role="group">${VOICES.map(v => `<button data-v="${v[0]}" aria-pressed="${v[0] === st.voice}">${v[1]}</button>`).join('')}</div><button class="go" id="vok">きめる</button></section></div>`;
+    on('[data-v]', b => { hush(); st.voice = b.dataset.v; voiceUI(); save(); $$('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); speak(HOW[0][0] + '。'); });
+    on('#vok', () => { hush(); over.innerHTML = ''; done && done(); });
+  }
+  /* ---- クレジット ---- */
+  function credits(back) {
+    const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+    show(`<header class="bar"><button class="back" id="b">もどる</button><h1>クレジット</h1></header><main class="teach cred">
+    <section><h2>このアプリ</h2><p><b>ロボットにおねがい</b><br>© 2026 sorafjah</p><p>プログラム、絵、効果音は、Claude（Anthropic）を使って制作しました。</p></section>
+    <section><h2>声</h2><p>読み上げは、AIによる合成音声です。</p><dl>
+      <dt>${a('https://github.com/simulacra-inc/chibi-tts', 'chibi-tts')}（音声合成モデル）／ ${a('https://github.com/simulacra-inc/chibi-runtime', 'chibi-runtime')}（実行環境）</dt><dd>Copyright 2026 Sakasegawa、simulacra-inc<br>Apache License 2.0</dd>
+      <dt>chibi-yomi（読みとアクセントの推定）</dt><dd>simulacra-inc<br>Apache License 2.0</dd>
+      <dt>「みお」「やまと」の声</dt><dd>chibi-tts に入っている、説明文から設計された声です。実在の人物の声ではありません。</dd>
+      <dt>「おねえさん」「ささやき」の声</dt><dd>chibi-tts の声の追加機能で学習したモデル<br>Copyright 2026 Sakasegawa<br>Apache License 2.0</dd>
+      <dt>${a('https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small', 'Irodori-TTS')}（chibi-tts の学習に使われた音声合成モデル）</dt><dd>Aratako<br>MIT License</dd></dl>
+      <p>上のモデルで作った音声を、音量をそろえて MP3 に変換し、このアプリに入れています。</p></section>
+    <section><h2>文字</h2><dl><dt>${a('https://github.com/googlefonts/morisawa-biz-ud-gothic', 'BIZ UDPGothic')}</dt><dd>Copyright 2022 The BIZ UDGothic Project Authors<br>SIL Open Font License 1.1</dd></dl><p>このアプリで使う文字だけを取り出して入れています。</p></section>
+    <section><h2>ライセンスの全文</h2><p>${a('voice/LICENSE.txt', 'Apache License 2.0')}<br>${a('fonts/OFL.txt', 'SIL Open Font License 1.1')}<br>${a('THIRD-PARTY-NOTICES.txt', '利用した素材の一覧（THIRD-PARTY NOTICES）')}</p></section></main>`);
+    on('#b', back);
+  }
   /* ---- 先生へ ---- */
   function teacher() {
     const sw = (k, a, d) => `<label class="sw"><input type="checkbox" data-s="${k}" ${st[k] ? 'checked' : ''}><i></i><span><b>${a}</b>${d}</span></label>`;
     show(`<header class="bar"><button class="back" id="b">もどる</button><h1>先生へ</h1></header><main class="teach">
-    <section><h2>設定</h2>${sw('predict', '動かす前に予想する', '結果の絵を選んでから動かします。急ぐときや負担が大きいときは切ってください。')}${sw('voice', '自動で読み上げる', '切っていても、スピーカーのボタンで読み上げます。')}${sw('slow', 'ロボットをゆっくり動かす', '')}${sw('sound', '効果音', '')}
+    <section><h2>設定</h2>${sw('predict', '動かす前に予想する', '結果の絵を選んでから動かします。急ぐときや負担が大きいときは切ってください。')}${sw('autoRead', '自動で読み上げる', '声を選んだときだけ働きます。切ると、スピーカーのボタンを押したときだけ読みます。')}${sw('slow', 'ロボットをゆっくり動かす', '')}${sw('sound', '効果音', '')}
     <p><b>難しさ</b>は、問題を選ぶ画面で切りかえます。「かんたん」は途中までカードが並び、へんになった所をアプリが示します。「チャレンジ」はいらないカードや、直す所が増えます。</p><button class="sub" id="reset">「できた」の印を全部消す</button></section>
     <section><h2>ねらいと問いかけ</h2><dl><dt>1　ロボットに会う</dt><dd>機械は、人が決めたとおりに動くと気づく。あいまいな言葉では伝わらないと知る。<br>「ロボットがまちがえたのかな。カードがまちがえたのかな。」</dd><dt>2　じゅんばん</dt><dd>仕事を小さく分け、見通しを持って順番を決める。<br>「次はどうなると思う？」「ほかの順番でもできる？」</dd><dt>3　小さく分ける</dt><dd>大きな仕事を、相手ができる大きさの手順に分ける。<br>「ロボタが分からないのは、どうしてかな。」「あなたは、最初に何をしている？」</dd><dt>4　直す</dt><dd>失敗の場所を見つけ、一つずつ直して確かめる。<br>「どこまではうまくいっていた？」「一つだけ変えるなら、どれ？」</dd><dt>5　くりかえし</dt><dd>同じことの並びを見つけ、まとめる。<br>「同じところはどこ？」「何回やれば終わる？」</dd><dt>6　もし〜なら</dt><dd>ようすに合わせて、する事を選ぶ。<br>「もし、反対のカードを入れたらどうなる？」</dd><dt>7　自分で作る</dt><dd>ダンスと、さわると動くロボットを自由に作る。正解はありません。作ったものは、この端末に残ります。<br>「どんなロボットにしたい？」「友だちに見せるとしたら？」</dd></dl></section>
-    <section><h2>授業で使うとき</h2><p>わざと失敗する並べ方も、どんどん試せます。失敗しても減点や「×」は出ません。動かしたあとに上のカードをタップすると、その1手だけを見返せます。</p><p>アプリの中でできたことが、そのまま生活につながるとはかぎりません。「まとめ」の「話してみよう」で、身のまわりのことと結びつける時間をとってください。</p><p>名前の入力はなく、記録（できた印と設定）はこの端末の中にだけ残ります。外には送りません。</p></section><section><h2>声について</h2><p>読み上げの声は、日本語の音声合成 chibi-tts で作りました。<br>chibi-tts / chibi-runtime：Copyright 2026 Sakasegawa、simulacra-inc、Apache License 2.0（<a href="voice/LICENSE.txt">ライセンス全文</a>）</p></section></main>`);
-    on('#b', title); $$('[data-s]').forEach(i => i.addEventListener('change', () => { st[i.dataset.s] = i.checked; save(); }));
+    <section><h2>授業で使うとき</h2><p>わざと失敗する並べ方も、どんどん試せます。失敗しても減点や「×」は出ません。動かしたあとに上のカードをタップすると、その1手だけを見返せます。</p><p>アプリの中でできたことが、そのまま生活につながるとはかぎりません。「まとめ」の「話してみよう」で、身のまわりのことと結びつける時間をとってください。</p><p>名前の入力はなく、記録（できた印と設定）はこの端末の中にだけ残ります。外には送りません。</p></section><section><h2>声とクレジット</h2><p>声は、最初は「なし」です。表紙の「声」で、4種類から選べます。選んだ声は、この端末に残ります。</p><button class="sub" id="tc">クレジットを見る</button></section></main>`);
+    on('#b', title); on('#tc', () => credits(teacher)); $$('[data-s]').forEach(i => i.addEventListener('change', () => { st[i.dataset.s] = i.checked; save(); }));
     let armed = 0; on('#reset', b => { if (!armed) { armed = 1; b.textContent = 'もう一度おすと消えます'; return; } st.done = {}; save(); armed = 0; b.textContent = '消しました'; });
   }
-  window.__G = { miss, sentences, get g() { return G; }, st, play, home, title, bridge, teacher, setup, draw: () => draw(), howto };
+  window.__G = { miss, sentences, voices, credits, get g() { return G; }, st, play, home, title, bridge, teacher, setup, draw: () => draw(), howto };
   title(); requestAnimationFrame(loop);
   document.fonts && document.fonts.ready.then(() => icons(document));
 })();
