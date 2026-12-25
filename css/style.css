@@ -16,7 +16,7 @@ button:disabled{opacity:.35;cursor:default}
 .bar h1{font-size:21px;flex:1;line-height:1.6}.bar .back,.bar .q{background:none;border:2px solid #fff;border-radius:8px;min-height:44px;min-width:44px;padding:0 14px;font-weight:700}.bar .sub{color:var(--ink)}.cnt{font-weight:700;white-space:nowrap}
 /* 表紙 */
 .title{height:100dvh;position:relative;display:grid;grid-template-columns:1.35fr 1fr;background:var(--sun)}
-.hero{width:100%;height:100dvh;border-right:5px solid var(--ink)}
+.title{grid-template-rows:100%}.hero{width:100%;height:100%;border-right:5px solid var(--ink)}
 .tbox{align-self:center;padding:24px 32px;display:grid;gap:16px;justify-items:start}
 .tbox h1{font-size:clamp(38px,5.2vw,68px);line-height:1.25;letter-spacing:.02em}.tbox p{font-size:21px;font-weight:700}
 .tbox .go{font-size:28px;min-height:76px;min-width:240px}.mini{position:absolute;right:18px;bottom:14px;background:none;border:0;border-bottom:2px solid;min-height:44px;padding:0 6px}
