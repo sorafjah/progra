@@ -269,7 +269,6 @@
   function credits(back) {
     const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
     show(`<header class="bar"><button class="back" id="b">もどる</button><h1>クレジット</h1></header><main class="teach cred">
-    <section><h2>このアプリ</h2><p><b>ロボットにおねがい</b><br>© 2026 sorafjah</p><p>プログラム、絵、効果音は、Claude（Anthropic）を使って制作しました。</p></section>
     <section><h2>声</h2><p>読み上げは、AIによる合成音声です。</p><dl>
       <dt>${a('https://github.com/simulacra-inc/chibi-tts', 'chibi-tts')}（音声合成モデル）／ ${a('https://github.com/simulacra-inc/chibi-runtime', 'chibi-runtime')}（実行環境）</dt><dd>Copyright 2026 Sakasegawa、simulacra-inc<br>Apache License 2.0</dd>
       <dt>chibi-yomi（読みとアクセントの推定）</dt><dd>simulacra-inc<br>Apache License 2.0</dd>

@@ -7,8 +7,6 @@ https://sorafjah.github.io/progra/
 - `voice/` 読み上げの音声（mio / yamato / oneesan / sasayaki、初期設定は声なし）。chibi-tts で作成。`js/voice.js` が文と音声の対応表
 
 ## クレジット
-© 2026 sorafjah
-
 - chibi-tts / chibi-runtime：Copyright 2026 Sakasegawa、simulacra-inc、Apache License 2.0（`voice/LICENSE.txt`）
 - BIZ UDPGothic：Copyright 2022 The BIZ UDGothic Project Authors、SIL Open Font License 1.1（`fonts/OFL.txt`）
 - くわしくは `THIRD-PARTY-NOTICES.txt`
