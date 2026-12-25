@@ -85,10 +85,10 @@ const Art = (() => {
 
   /* ---- 台所 ---- */
   function kitchenBack(L, R) {
-    c.fillStyle = '#EEF3F5'; c.fillRect(L, -400, R - L, 830);
+    c.fillStyle = '#EEF3F5'; c.fillRect(L, -2400, R - L, 2830);
   }
   function counter(L, R) {
-    c.fillStyle = '#FFFFFF'; c.fillRect(L, 396, R - L, 62); c.fillStyle = '#D5DFE4'; c.fillRect(L, 458, R - L, 500);
+    c.fillStyle = '#FFFFFF'; c.fillRect(L, 396, R - L, 62); c.fillStyle = '#D5DFE4'; c.fillRect(L, 458, R - L, 2600);
     c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 396); c.lineTo(R, 396); c.moveTo(L, 458); c.lineTo(R, 458); c.stroke();
   }
   function kitchen(V) {
@@ -141,10 +141,10 @@ const Art = (() => {
   /* ---- 出かける ---- */
   function hallway(V) {
     const { from, to, id, t, T, mood, L, R, thumb } = V, moving = t < 1 && id; let s = moving && t < .7 ? from : to;
-    c.fillStyle = '#F1F0F4'; c.fillRect(L, -400, 600 - L, 1200); c.fillStyle = '#DDF0F8'; c.fillRect(600, -400, R - 600, 1200);
-    c.fillStyle = '#C3DDB5'; c.fillRect(600, 440, R - 600, 600); c.fillStyle = '#DCD2C6'; c.fillRect(L, 440, 600 - L, 600);
+    c.fillStyle = '#F1F0F4'; c.fillRect(L, -2400, 600 - L, 3200); c.fillStyle = '#DDF0F8'; c.fillRect(600, -2400, R - 600, 3200);
+    c.fillStyle = '#C3DDB5'; c.fillRect(600, 440, R - 600, 2600); c.fillStyle = '#DCD2C6'; c.fillRect(L, 440, 600 - L, 2600);
     c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 440); c.lineTo(R, 440); c.stroke();
-    rr(588, -400, 24, 490, 0); fs('#B9BCCB', 4);
+    rr(588, -2400, 24, 2490, 0); fs('#B9BCCB', 4);
     const op = moving && id === 'door' ? seg(t, .4, .72) : s.open;
     if (op < .05) { rr(590, 90, 20, 350, 3); fs(TEAL); circ(584, 280, 8, '#FFD23F', 4); }
     else { c.beginPath(); c.moveTo(600, 90); c.lineTo(600 + 96 * op, 112); c.lineTo(600 + 96 * op, 452); c.lineTo(600, 440); c.closePath(); fs(TEAL); circ(600 + 80 * op, 290, 8, '#FFD23F', 4); }
@@ -224,7 +224,7 @@ const Art = (() => {
   function trashItem(k) { if (k === 'can') { rr(-24, -40, 48, 80, 9); fs(RED); rr(-22, -14, 44, 28, 0); fs(WH, 4); } else if (k === 'pet') { pf('M-10 -52 H10 V-36 Q26 -30 26 -14 V40 H-26 V-14 Q-26 -30 -10 -36 Z', '#D9F0FB'); rr(-26, -6, 52, 24, 0); fs(BLUE, 4); rr(-12, -62, 24, 12, 3); fs(WH, 4); } else pf('M0 -44 Q10 -20 8 -8 Q40 0 46 34 Q24 26 10 12 Q6 30 0 40 Q-6 30 -10 12 Q-24 26 -46 34 Q-40 0 -8 -8 Q-10 -20 0 -44 Z', '#FFD94D'); }
   function rules(V) {
     const { sc, id, ev, t, T, mood, L, R } = V, a = id ? seg(t, .42, .62) : 0, inn = ev ? seg(t, 0, .34) : 0, act = id && t > .42;
-    const ground = (sky, g) => { c.fillStyle = sky; c.fillRect(L, -400, R - L, 840); c.fillStyle = g; c.fillRect(L, 440, R - L, 600); c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 440); c.lineTo(R, 440); c.stroke(); };
+    const ground = (sky, g) => { c.fillStyle = sky; c.fillRect(L, -2400, R - L, 2840); c.fillStyle = g; c.fillRect(L, 440, R - L, 2600); c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 440); c.lineTo(R, 440); c.stroke(); };
     if (sc === 'door') {
       ground('#EEF3F5', '#DCD2C6'); rr(330, 110, 240, 330, 4); fs('#FFF7DF'); const op = id === 'door' ? a : 0, per = ev === 'person';
       let px = lerp(20, 270, inn); if (per && id === 'door') px = lerp(px, 450, seg(t, .64, .95)); else if (per && id && t > .6) px = 270 + Math.sin(seg(t, .6, .9) * Math.PI) * 50;
@@ -245,13 +245,13 @@ const Art = (() => {
       const go = id === 'walk' ? seg(t, .45, .95) : 0; bot(lerp(200, 600, go), 26, T, mood, { lift: go > 0 && go < 1 ? Math.sin(t * 40) * 9 : 0, look: 1, R: id === 'halt' && act ? [84, 180] : null }); if (red && id === 'walk' && t > .6) mark(lerp(200, 600, go) - 130, 150, T, '！', RED);
     }
     if (sc === 'trash') {
-      kitchenBack(L, R); c.fillStyle = '#DCD2C6'; c.fillRect(L, 460, R - L, 500); const bins = ['binCan', 'binPet', 'binBurn'], bx = id ? 190 + bins.indexOf(id) * 260 : 450; bot(450, -14, T, mood, { s: .85, L: ev ? [-34, 300] : null, R: ev ? [34, 300] : null });
+      kitchenBack(L, R); c.fillStyle = '#DCD2C6'; c.fillRect(L, 460, R - L, 2600); const bins = ['binCan', 'binPet', 'binBurn'], bx = id ? 190 + bins.indexOf(id) * 260 : 450; bot(450, -14, T, mood, { s: .85, L: ev ? [-34, 300] : null, R: ev ? [34, 300] : null });
       const ix = lerp(450, bx, a), iy = lerp(236, 360, a) - Math.sin(a * Math.PI) * 60; const dropped = id && t > .62; if (ev && !dropped) at(ix, iy, () => trashItem(ev), .95 * Math.max(.01, inn));
       if (dropped) at(bx, 372, () => trashItem(ev), .8); bins.forEach((b, i) => at(190 + i * 260, 492, () => binL(b), 1.12));
     }
   }
   function dance(V) {
-    const { from, to, id, t, T, mood, L, R } = V, mv = id && t < 1, X = s => 450 + (s.x || 0) * 110; c.fillStyle = '#F1F0F4'; c.fillRect(L, -400, R - L, 840); c.fillStyle = '#D9D4E6'; c.fillRect(L, 440, R - L, 600); c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 440); c.lineTo(R, 440); c.stroke();
+    const { from, to, id, t, T, mood, L, R } = V, mv = id && t < 1, X = s => 450 + (s.x || 0) * 110; c.fillStyle = '#F1F0F4'; c.fillRect(L, -2400, R - L, 2840); c.fillStyle = '#D9D4E6'; c.fillRect(L, 440, R - L, 2600); c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 440); c.lineTo(R, 440); c.stroke();
     let x = X(to), y = 26; const o = {}; if (mv) {
       x = lerp(X(from), X(to), seg(t, 0, .7)); if (id === 'jump') { const j = Math.abs(Math.sin(t * P2)); y -= j * 60; o.L = [-118, 180 + 60 * (1 - j)]; o.R = [118, 180 + 60 * (1 - j)]; }
       if (id === 'spin') o.sx = Math.cos(t * P2 * 2); if (id === 'wave') o.R = [118 + Math.sin(t * 26) * 22, 150]; if (id === 'left' || id === 'right') { o.lift = Math.sin(t * 24) * 9; o.look = id === 'left' ? -1 : 1; y -= Math.abs(Math.sin(t * 12)) * 12; }
