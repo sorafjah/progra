@@ -4,4 +4,5 @@ https://sorafjah.github.io/progra/
 
 - `js/world.js` ロボットの世界の計算 / `js/data.js` 問題と文章 / `js/art.js` 絵 / `js/app.js` 画面
 - データの送信なし。記録は端末の中（localStorage）だけ。
+- `voice/` 読み上げの音声。chibi-tts（Copyright 2026 Sakasegawa、simulacra-inc、Apache License 2.0、`voice/LICENSE.txt`）で作成。`js/voice.js` が文と音声の対応表
 - フォント：BIZ UDPGothic（SIL Open Font License、`fonts/OFL.txt`）
