@@ -41,26 +41,43 @@ button:disabled{opacity:.35;cursor:default}
 .ch h2{display:flex;gap:10px;align-items:center;font-size:23px;padding:10px 16px 0}.ch h2 b{width:32px;height:32px;font-size:19px}.ch p{padding:4px 16px 10px;font-size:17px;flex:1}
 .ps{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 18px}.ps button{position:relative;width:54px;height:54px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;font-size:21px}.ps .end{width:auto;padding:0 14px;font-size:17px;background:var(--bg)}
 .ps .done{background:var(--sun)}.ps i{position:absolute;right:-8px;top:-10px;width:24px;height:24px;border-radius:50%;background:var(--go);border:2px solid #fff}.ps i:after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
-/* 問題 */
-.play{height:100dvh;display:grid;grid-template:"bar bar" auto "stage side" minmax(0,1fr) "rail rail" auto "ctl ctl" auto/minmax(0,1fr) 300px}
-.stage{grid-area:stage;min-height:0;position:relative;border-bottom:5px solid var(--ink)}#stage{position:absolute;inset:0;width:100%;height:100%}
-aside{grid-area:side;background:#fff;border-left:5px solid var(--ink);border-bottom:5px solid var(--ink);display:flex;flex-direction:column;min-height:0}
-figure{position:relative;flex:none;border-bottom:4px solid var(--ink)}#goal{width:100%;aspect-ratio:600/370}figcaption{position:absolute;left:0;top:0;background:var(--sun);border:solid var(--ink);border-width:0 4px 4px 0;padding:0 14px;font-weight:700;font-size:18px}
-.msg{flex:1;padding:12px 8px 8px 16px;display:flex;gap:4px;align-items:flex-start;font-size:20px;font-weight:700;overflow:auto;border-left:10px solid transparent}.msg p{flex:1}.msg.odd{border-color:var(--red)}.msg.good{border-color:var(--go);background:#E3F5EA}
-.rail{grid-area:rail;display:flex;justify-content:center;gap:var(--g);padding:0 16px 10px;position:relative}
-.rail:before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:var(--steel);border-bottom:4px solid var(--ink)}
-.slot{position:relative;width:132px;display:flex;flex-direction:column;align-items:center;gap:2px}.slot>b{width:30px;height:30px;font-size:17px;z-index:1}
-.card,.hole,.gone{width:100%;height:142px;border-radius:4px}
-.card{background:#fff;border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:4px 2px 2px;font-weight:700;font-size:16px;line-height:1.55;touch-action:none;position:relative}.card canvas{width:78px;height:78px;flex:none}.card span{margin:auto;text-align:center}
-.hole{border:3px dashed #6D8796;background:rgba(255,255,255,.4)}.into .hole,.into .card{border:4px solid #2C6BE0}
-.card.on{background:#FFF1B0;outline:6px solid var(--sun);box-shadow:0 0 0 9px var(--ink);z-index:2}
-.card.flag{border-color:var(--red);border-width:5px}.card.flag:after{content:"？";position:absolute;right:-12px;top:-14px;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-size:22px;line-height:36px;text-align:center}
+/* 問題：場面ごとに見るものを一つにする */
+.play{height:100dvh;background:#fff;display:grid;grid-template:"bar" auto "stage" minmax(0,1fr) "msg" auto "rail" auto "ctl" auto/minmax(0,1fr)}
+.play .bar{background:#fff;color:var(--ink);justify-content:space-between}.play .bar button{border:0;color:#53617F;font-size:16px}
+.cnt{display:flex;gap:9px}.cnt i{width:12px;height:12px;border-radius:50%;background:#D5DCE4}.cnt .on{background:var(--ink)}
+.stage{grid-area:stage;min-height:0;position:relative}#stage{position:absolute;inset:0;width:100%;height:100%}
+figure{background:#fff;position:absolute;right:14px;top:0;width:190px;height:142px;border:2px solid #C5D0D6;border-radius:10px;overflow:hidden}#goal{width:100%;height:100%}figcaption{position:absolute;left:10px;top:2px;font-weight:700;font-size:15px;color:#53617F}
+.msg{grid-area:msg;display:flex;align-items:center;justify-content:center;gap:8px;font-size:26px;font-weight:700;line-height:1.6;min-height:74px;padding:6px 16px;text-align:center}.msg.odd{color:#B32A1C}.msg.good{color:var(--go)}
+.play[data-mode=edit]{grid-template:"bar bar" auto "stage msg" minmax(0,1fr) "rail rail" auto "ctl ctl" auto/minmax(0,1fr) minmax(0,1fr)}
+[data-mode=edit] #stage,[data-mode=run] figure{display:none}
+[data-mode=edit] figure{position:static;width:min(100%,430px);height:100%;margin-left:auto;border:0}[data-mode=edit] .stage{padding:0 10px 14px}[data-mode=edit] figcaption{position:static;font-size:18px;text-align:center}[data-mode=edit] #goal{height:calc(100% - 34px)}
+[data-mode=edit] .msg{justify-content:flex-start;text-align:left;font-size:30px}[data-mode=edit] .msg p{max-width:13em}
+.rail{grid-area:rail;display:flex;justify-content:center;gap:14px;padding:8px 16px 14px}
+.slot{position:relative;width:138px}.slot>b{display:none}
+.card,.hole,.gone{width:100%;height:150px;border-radius:10px}
+.card{background:#fff;border:2px solid #8894A8;display:flex;flex-direction:column;align-items:center;padding:4px 2px 2px;font-weight:700;font-size:16px;line-height:1.5;touch-action:none;position:relative}.card canvas{width:84px;height:84px;flex:none}.card span{margin:auto;text-align:center}
+.card em{font-style:normal;display:inline-block;white-space:nowrap}
+.hole{background:#F1F4F6}.hole.nexth{background:#fff;border:3px dashed #53617F}.into .hole,.into .card{border:4px solid #2C6BE0}
+[data-mode=run] .rail .card{opacity:.35;border-color:#C5D0D6}[data-mode=run] .rail .card.on{opacity:1;background:#FFF1B0;border:4px solid var(--ink)}
+[data-mode=review] .rail .card:not(.flag),[data-mode=clear] .rail .card:not(.flag){border-color:#C5D0D6}
+[data-mode=find] .rail .card{border:4px solid var(--sun);background:#FFFBEA}
+.card.flag,[data-mode=find] .rail .card.flag{border:5px solid var(--red)}.card.flag:after{content:"？";position:absolute;right:-10px;top:-12px;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-size:22px;line-height:36px;text-align:center}
 .card.lift{opacity:.25}.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(-3deg)}
-[data-mode=run] .rail .card{cursor:default}[data-mode=find] .rail .card{border-style:solid;box-shadow:0 0 0 5px var(--sun)}
-.ctl{grid-area:ctl;background:#C6D6DD;border-top:4px solid var(--ink);padding:12px 18px max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:16px;min-height:174px}
-.tray{display:flex;gap:var(--g);flex:1;justify-content:center;flex-wrap:wrap}.tray>*{width:132px}.gone{border:3px dashed #A5BAC5}
-.run{font-size:28px;min-height:104px;min-width:190px;padding-left:58px;position:relative}.run:before{content:"";position:absolute;left:24px;top:50%;margin-top:-14px;border:solid transparent;border-width:14px 0 14px 24px;border-left-color:#fff}
-.nav{display:flex;gap:10px;margin-right:auto}.ctl .go:not(.run){min-width:170px;font-size:24px;min-height:72px}.wait{font-size:22px;font-weight:700}
+.ctl{grid-area:ctl;padding:12px 18px max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:18px;min-height:104px}
+[data-mode=edit] .ctl{background:#F1F4F6;min-height:178px}
+.tray{display:flex;gap:14px;flex:1;justify-content:center;flex-wrap:wrap}.tray>*{width:138px}.gone{visibility:hidden}.tray:empty{flex:0}
+.run{font-size:28px;min-height:96px;min-width:190px;padding-left:58px;position:relative}.run:before{content:"";position:absolute;left:24px;top:50%;margin-top:-14px;border:solid transparent;border-width:14px 0 14px 24px;border-left-color:#fff}
+.run:disabled{opacity:1;background:#DCE3E8;color:#8894A8;border-color:#DCE3E8;box-shadow:none}.run:disabled:before{border-left-color:#8894A8}
+.ctl .go:not(.run){min-width:210px;font-size:24px;min-height:70px}
+/* 小さい絵 */
+.opts button{border-width:3px;border-radius:14px;background:#fff}.opts canvas{aspect-ratio:320/230}.veil{background:rgba(34,48,90,.55)}.how,.pred{border:0}.pred h2{font-size:30px;padding:20px}
+.how{grid-template-rows:auto minmax(0,1fr) auto auto}.how canvas{border:0}.tabs{justify-content:center;gap:4px;padding:8px}.tabs li{flex:none}.tabs button{width:44px;height:44px;min-height:44px}.tabs button:before{content:"";width:14px;height:14px;border-radius:50%;background:#D5DCE4}.tabs button.on{background:none}.tabs button.on:before{background:var(--ink)}.htext h2{font-size:32px}.htext p{font-size:22px}
+/* えらぶ画面 */
+.ch{border:2px solid #C5D0D6;border-radius:14px;overflow:hidden}.ch canvas{border:0;aspect-ratio:320/200}.ch h2{padding-bottom:12px;flex:1}.ps button{border:2px solid #8894A8}.ps .done{background:#E3F5EA}.ps .next{background:var(--go);border-color:var(--go);color:#fff}.ps .end{border-color:#C5D0D6;background:#fff}.home{padding-top:22px}.lv{border-width:2px}.lv button+button{border-left-width:2px}
+body{background:#F4F7F8}
+@media (min-width:761px) and (max-height:800px){.card,.hole,.gone{height:128px;font-size:15px}.card canvas{width:68px;height:68px}[data-mode=edit] .ctl{min-height:152px}.ctl{min-height:92px;padding-block:10px}.run{min-height:88px}.msg{min-height:62px;font-size:24px}}
+@media (min-width:761px) and (max-width:1000px){.slot,.tray>*{width:118px}.rail,.tray{gap:10px}.card{font-size:14px}.run{min-width:160px;font-size:24px}}
+
 /* まとめ */
 .bridge,.teach{max-width:980px;margin:auto;padding:20px 18px 48px;display:grid;gap:18px}
 .def{background:var(--sun);border:4px solid var(--ink);padding:16px 22px;display:grid;grid-template-columns:1fr auto;align-items:center}.def h2{font-size:27px;line-height:1.7}.def p{font-size:20px}.def .say{grid-row:1/3;grid-column:2}
@@ -76,15 +93,14 @@ figure{position:relative;flex:none;border-bottom:4px solid var(--ink)}#goal{widt
 .title{grid-template-columns:1fr;grid-template-rows:42dvh 1fr}.hero{height:42dvh;border:0;border-bottom:5px solid var(--ink)}.tbox{padding:14px 22px;gap:12px;justify-items:center;text-align:center;align-self:start}.tbox h1{font-size:40px}.tbox h1 br{display:none}.tbox h1{font-size:32px}
 .chs{grid-template-columns:1fr}.ch canvas{aspect-ratio:600/260}
 .bar{padding:6px 8px;gap:8px}.bar h1{font-size:15px}.bar .back,.bar .q{padding:0 8px;font-size:14px}
-.play{grid-template:"bar" auto "stage" minmax(0,1fr) "side" auto "rail" auto "ctl" auto/minmax(0,1fr);--g:6px}
-aside{flex-direction:row;border-left:0;height:112px}figure{width:138px;border:0;border-right:4px solid var(--ink)}#goal{height:107px;aspect-ratio:auto}figcaption{font-size:13px;padding:0 6px}.msg{font-size:15px;line-height:1.7;padding:4px 0 4px 8px;border-left-width:6px}
-.rail{padding:0 6px 6px}.rail:before{height:24px}.slot{flex:1;max-width:84px;min-width:0}.slot>b{width:24px;height:24px;font-size:14px}
-.card,.hole,.gone{height:102px;font-size:11.5px;line-height:1.5}.card canvas{width:44px;height:44px}.card span{overflow-wrap:anywhere;word-break:normal}
-.ctl{flex-wrap:wrap;gap:8px;padding:8px 6px max(8px,env(safe-area-inset-bottom));min-height:176px}.tray{flex:1 0 100%}.tray>*{width:calc((100% - 24px)/5);max-width:84px}.run,.ctl .go:not(.run){min-height:56px;font-size:21px}.run{padding-block:2px;width:min(280px,90%)}.nav{margin:0;flex:1 0 100%;justify-content:center}.ctl .sub{font-size:15px;min-height:48px;padding:2px 14px}
-.how{height:min(620px,100%)}.tabs button{flex-direction:column;font-size:12px;gap:2px}.htext{padding:8px 14px}.htext h2{font-size:20px}.htext p{font-size:16px}.how footer,.pred footer{padding:8px 14px 14px}.how .go,.how .sub,.pred .sub{font-size:16px;padding:4px 16px}
-.pred h2{font-size:17px;padding:8px}.opts,.opts.n2{grid-template-columns:1fr;gap:10px;padding:0 14px 8px;justify-items:center}.opts button{width:min(230px,100%)}
+.play[data-mode=edit]{grid-template:"bar" auto "stage" minmax(0,1fr) "msg" auto "rail" auto "ctl" auto/minmax(0,1fr)}
+[data-mode=edit] figure{margin:auto}[data-mode=edit] .stage{padding-bottom:4px}[data-mode=edit] .msg{justify-content:center;text-align:center;font-size:20px}
+figure{width:112px;height:88px;right:8px}figcaption{font-size:12px;left:6px;top:0}[data-mode=edit] figcaption{font-size:14px}[data-mode=edit] #goal{height:calc(100% - 26px)}
+.msg{font-size:18px;min-height:78px;padding:4px 8px}.rail{gap:6px;padding:4px 8px 10px}.slot{flex:1;max-width:84px;min-width:0}
+.card,.hole,.gone{height:104px;font-size:12px;line-height:1.5}.card canvas{width:46px;height:46px}
+.ctl{min-height:84px;gap:10px;padding:8px 8px max(10px,env(safe-area-inset-bottom))}[data-mode=edit] .ctl{flex-direction:column;min-height:0}.tray{gap:6px;width:100%;flex:none}.tray>*{width:calc((100% - 24px)/5);max-width:84px}.run,.ctl .go:not(.run){min-height:58px;font-size:21px;min-width:0}.run{padding-block:2px;width:min(280px,90%)}.ctl .sub{font-size:15px;min-height:52px;padding:2px 12px}
+.how{height:min(620px,100%)}.htext{padding:8px 14px}.htext h2{font-size:22px}.htext p{font-size:17px}.how footer,.pred footer{padding:8px 14px 14px}.how .go,.how .sub,.pred .sub{font-size:16px;padding:4px 16px}
+.pred h2{font-size:20px;padding:8px}.opts,.opts.n2{grid-template-columns:1fr;gap:10px;padding:0 14px 8px;justify-items:center}.opts button{width:min(230px,100%)}
 .real{grid-template-columns:1fr;padding:12px}.dev{height:150px}.real ol{gap:8px}.real li{font-size:13px;padding:6px 2px}.real li canvas{width:64px;height:64px}.def h2{font-size:20px}.def p{font-size:16px}.ask p{font-size:18px}}
-.card em{font-style:normal;display:inline-block;white-space:nowrap}
-@media (max-width:760px){aside{height:136px}#goal{height:131px}figure{width:150px}.msg{font-size:14.5px;line-height:1.65}.ps{gap:8px}}
 /* スマホ・横 */
-@media (max-height:480px) and (min-width:560px){.bar{min-height:44px;padding-block:0}.bar .back,.bar .q{min-height:38px}.play{grid-template-columns:minmax(0,1fr) 350px}.card,.hole,.gone{height:78px;font-size:10px;letter-spacing:-.04em;line-height:1.35}.card canvas{width:36px;height:36px}.slot,.tray>*{width:88px}.slot>b{width:22px;height:22px;font-size:13px}.rail:before{height:20px}.rail{padding-bottom:5px}.ctl{min-height:90px;padding-block:5px;gap:8px}.run{min-height:62px;min-width:130px;font-size:19px;padding-inline:44px 10px}.run:before{left:16px}.ctl .go:not(.run){min-height:52px;font-size:18px}.ctl .sub{min-height:44px;font-size:14px;padding:2px 12px}aside{flex-direction:row}figure{width:150px;border-bottom:0;border-right:4px solid var(--ink)}#goal{width:100%;height:100%;aspect-ratio:auto}figcaption{font-size:13px;padding:0 6px}.msg{font-size:14px;line-height:1.6;padding:4px 0 4px 6px}.htext{min-height:0;padding-block:4px}.htext h2{font-size:18px}.htext p{font-size:15px}.tabs button{min-height:36px}.how canvas{min-height:110px}.how footer{padding:4px 20px 8px}.how .go,.how .sub,.pred .sub{min-height:42px;font-size:16px;padding:2px 16px}.pred h2{font-size:17px;padding:4px}.opts{max-width:640px;margin:auto}}
+@media (max-height:480px) and (min-width:560px){.bar{min-height:40px;padding-block:0}.play .bar button{min-height:40px}.card,.hole,.gone{height:80px;font-size:10.5px;letter-spacing:-.04em;line-height:1.35}.card canvas{width:40px;height:40px}.slot,.tray>*{width:92px}.rail{padding:3px 10px 6px}.ctl{min-height:60px;padding-block:5px}[data-mode=edit] .ctl{min-height:92px}.run{min-height:62px;min-width:130px;font-size:19px;padding-inline:44px 10px}.run:before{left:16px}.ctl .go:not(.run){min-height:48px;font-size:18px}.ctl .sub{min-height:44px;font-size:14px}figure{width:120px;height:92px}.msg{font-size:17px;min-height:40px;padding-block:0}[data-mode=edit] .msg{font-size:20px}[data-mode=edit] figcaption{font-size:14px}[data-mode=edit] #goal{height:calc(100% - 24px)}[data-mode=edit] .stage{padding-bottom:2px}.htext{min-height:0;padding-block:2px}.htext h2{font-size:18px}.htext p{font-size:15px}.tabs{padding:0}.how canvas{min-height:110px}.how footer{padding:4px 20px 8px}.how .go,.how .sub,.pred .sub{min-height:42px;font-size:16px;padding:2px 16px}.pred h2{font-size:18px;padding:4px}.opts{max-width:640px;margin:auto}}

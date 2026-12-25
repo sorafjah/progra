@@ -9,22 +9,22 @@ const CARDS = {
 /* answer: 見本の並べ方 / start: 最初から並んでいる / extra: いらないカード / hard: チャレンジで増えるカード */
 const CHAPTERS = [
   { id: 'meet', name: 'ロボットに {会|あ}う', lead: 'たのんだ とおりに {動|うご}く ロボットです', problems: [
-    { scene: 'tea', title: 'お{茶|ちゃ}を {出|だ}して もらおう', hint: 'カードは もう ならんでいます。まず「{動|うご}かす」を おしてみよう。', answer: ['cup', 'tea'], start: ['tea', 'cup'] },
-    { scene: 'tea', title: 'ロボットに {分|わ}かる ことばで たのもう', hint: 'ロボットに {分|わ}かる カードは どれかな。ためしても いいよ。', answer: ['cup', 'tea'], extra: ['vague'], noPrefill: 1 },
+    { scene: 'tea', title: '「{動|うご}かす」を おしてみよう', hint: 'カードの {順番|じゅんばん}を かえてみよう。', answer: ['cup', 'tea'], start: ['tea', 'cup'] },
+    { scene: 'tea', title: 'ロボットに {分|わ}かる ことばで たのもう', hint: 'ロボットに {分|わ}かる カードは どれかな。', answer: ['cup', 'tea'], extra: ['vague'], noPrefill: 1 },
     { scene: 'tea', title: 'ふたの ある お{茶|ちゃ}を {入|い}れてもらおう', hint: 'ボトルに ふたが ついています。', opts: { cap: 1 }, answer: ['cup', 'cap', 'tea'], hard: ['vague'], more: 1 }
   ] },
   { id: 'order', name: 'じゅんばん', lead: 'カードを ならべて、{仕事|しごと}を たのもう', problems: [
-    { scene: 'onigiri', title: '{塩|しお}むすびを {作|つく}ろう', hint: '{見本|みほん}と {同|おな}じに なるように、カードを ならべよう。', opts: { goal: { ume: 0, nori: 0 } }, answer: ['rice', 'nigiru', 'plate'], hard: ['nori'] },
+    { scene: 'onigiri', title: '{塩|しお}むすびを {作|つく}ろう', hint: '{見本|みほん}を よく {見|み}よう。', opts: { goal: { ume: 0, nori: 0 } }, answer: ['rice', 'nigiru', 'plate'], hard: ['nori'] },
     { scene: 'onigiri', title: '{梅|うめ}ぼしの おにぎりを {作|つく}ろう', hint: '{梅|うめ}ぼしは、いつ {入|い}れるかな。', opts: { goal: { ume: 1, nori: 0 } }, answer: ['rice', 'ume', 'nigiru', 'plate'], hard: ['nori'] },
     { scene: 'dress', title: 'くつを はいて {出|で}かけよう', hint: 'ロボットは、{言|い}われていない ことは しません。', answer: ['sock', 'shoe', 'door', 'go'], more: 1 },
-    { scene: 'onigiri', title: 'のりも まこう', hint: 'カードは 5まい。{小|ちい}さく {分|わ}けて {考|かんが}えよう。', opts: { goal: { ume: 1, nori: 1 } }, answer: ['rice', 'ume', 'nigiru', 'nori', 'plate'] },
-    { scene: 'onigiri', title: '「{梅|うめ}ぼし なしで」と たのまれた', hint: 'つかわない カードが あります。{見本|みほん}を よく {見|み}よう。', opts: { goal: { ume: 0, nori: 1 } }, answer: ['rice', 'nigiru', 'nori', 'plate'], extra: ['ume'], noPrefill: 1 }
+    { scene: 'onigiri', title: 'のりも まこう', hint: '{一|ひと}つずつ {考|かんが}えよう。', opts: { goal: { ume: 1, nori: 1 } }, answer: ['rice', 'ume', 'nigiru', 'nori', 'plate'] },
+    { scene: 'onigiri', title: '「{梅|うめ}ぼし なしで」と たのまれた', hint: 'つかわない カードが あります。', opts: { goal: { ume: 0, nori: 1 } }, answer: ['rice', 'nigiru', 'nori', 'plate'], extra: ['ume'], noPrefill: 1 }
   ] },
   { id: 'fix', name: '{直|なお}す', lead: 'うまく いかない ところを {見|み}つけて {直|なお}そう', fix: 1, problems: [
-    { scene: 'dress', title: '{足|あし}が へんだよ', hint: 'まず {動|うご}かして、よく {見|み}よう。', answer: ['sock', 'shoe', 'door', 'go'], start: ['shoe', 'sock', 'door', 'go'], more: 1 },
-    { scene: 'tea', title: 'お{茶|ちゃ}が あふれるよ', hint: 'カードを {全部|ぜんぶ} つかわなくても いいよ。', opts: { cap: 1 }, answer: ['cup', 'cap', 'tea', 'tea'], start: ['cup', 'cap', 'tea', 'tea'] },
-    { scene: 'onigiri', title: '{三角|さんかく}に ならないよ', hint: 'たりない カードが あるかもしれません。', opts: { goal: { ume: 1, nori: 0 } }, answer: ['rice', 'ume', 'nigiru', 'plate'], start: ['rice', 'ume', 'plate', null], startEasy: ['rice', 'ume', null, 'plate'] },
-    { scene: 'onigiri', title: 'のりが {手|て}に ついちゃう', hint: 'カードは、{指|ゆび}で {動|うご}かして {入|い}れかえる ことも できます。', opts: { goal: { ume: 1, nori: 1 } }, answer: ['rice', 'ume', 'nigiru', 'nori', 'plate'], start: ['nori', 'rice', 'ume', 'nigiru', 'plate'], startHard: ['nori', 'rice', 'nigiru', 'ume', 'plate'] }
+    { scene: 'dress', title: '{足|あし}が へんだよ', hint: '{順番|じゅんばん}を かえてみよう。', answer: ['sock', 'shoe', 'door', 'go'], start: ['shoe', 'sock', 'door', 'go'], more: 1 },
+    { scene: 'tea', title: 'お{茶|ちゃ}が あふれるよ', hint: 'カードを へらしても いいよ。', opts: { cap: 1 }, answer: ['cup', 'cap', 'tea', 'tea'], start: ['cup', 'cap', 'tea', 'tea'] },
+    { scene: 'onigiri', title: '{三角|さんかく}に ならないよ', hint: 'たりない カードは どれかな。', opts: { goal: { ume: 1, nori: 0 } }, answer: ['rice', 'ume', 'nigiru', 'plate'], start: ['rice', 'ume', 'plate', null], startEasy: ['rice', 'ume', null, 'plate'] },
+    { scene: 'onigiri', title: 'のりが {手|て}に ついちゃう', hint: 'カードは、{指|ゆび}で {動|うご}かして {入|い}れかえられます。', opts: { goal: { ume: 1, nori: 1 } }, answer: ['rice', 'ume', 'nigiru', 'nori', 'plate'], start: ['nori', 'rice', 'ume', 'nigiru', 'plate'], startHard: ['nori', 'rice', 'nigiru', 'ume', 'plate'] }
   ] }
 ];
 const BRIDGE = {

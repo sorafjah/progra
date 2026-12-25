@@ -85,14 +85,11 @@ const Art = (() => {
 
   /* ---- 台所 ---- */
   function kitchenBack(L, R) {
-    c.fillStyle = '#C9E0E6'; c.fillRect(L, -400, R - L, 830);
-    c.strokeStyle = '#B2D0D8'; c.lineWidth = 3; c.beginPath();
-    for (let y = -390; y < 400; y += 66) { c.moveTo(L, y); c.lineTo(R, y); }
-    for (let x = Math.floor(L / 66) * 66; x < R; x += 66) { c.moveTo(x, -400); c.lineTo(x, 400); } c.stroke();
+    c.fillStyle = '#EEF3F5'; c.fillRect(L, -400, R - L, 830);
   }
   function counter(L, R) {
-    c.fillStyle = '#F6F9FA'; c.fillRect(L, 396, R - L, 62); c.fillStyle = '#5E93A4'; c.fillRect(L, 458, R - L, 500);
-    c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(L, 396); c.lineTo(R, 396); c.moveTo(L, 458); c.lineTo(R, 458); c.stroke();
+    c.fillStyle = '#FFFFFF'; c.fillRect(L, 396, R - L, 62); c.fillStyle = '#D5DFE4'; c.fillRect(L, 458, R - L, 500);
+    c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 396); c.lineTo(R, 396); c.moveTo(L, 458); c.lineTo(R, 458); c.stroke();
   }
   function kitchen(V) {
     const { sc, from, to, id, t, T, mood, L, R } = V, moving = t < 1 && id, s = moving && t < .72 ? from : to;
@@ -130,7 +127,7 @@ const Art = (() => {
       }
       if (single && id === 'cup' && t > .32 && t < .72) at(hp[0], hp[1] + 44, () => cup(0));
     } else {
-      at(150, 440, ohitsu); at(268, 440, jar); at(752, 440, box);
+      const u = V.use; at(150, 440, ohitsu); if (!u || u.includes('ume')) at(268, 440, jar); if (!u || u.includes('nori')) at(752, 440, box);
       if (s.drop) at(450, 432, ume);
       at(648, 440, plate); if (s.plate) at(648, 384, () => rice(s.plate));
       if (s.hand) at(hold[0], hold[1], () => { c.scale(1 - squeeze / 90, 1 + squeeze / 120); rice(s.hand); });
@@ -144,11 +141,10 @@ const Art = (() => {
   /* ---- 出かける ---- */
   function hallway(V) {
     const { from, to, id, t, T, mood, L, R, thumb } = V, moving = t < 1 && id; let s = moving && t < .7 ? from : to;
-    c.fillStyle = '#EADFF0'; c.fillRect(L, -400, 600 - L, 1200); c.fillStyle = '#A9DAF2'; c.fillRect(600, -400, R - 600, 1200);
-    c.fillStyle = '#7DB862'; c.fillRect(600, 440, R - 600, 600); c.fillStyle = '#B98B5E'; c.fillRect(L, 440, 600 - L, 600);
-    circ(850, 80, 34, '#FFD23F', 4); rr(836, 330, 20, 112, 4); fs('#8C6239', 4); circ(846, 290, 58, '#4E9B57', 5);
-    c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(L, 440); c.lineTo(R, 440); c.stroke();
-    rr(588, -400, 24, 490, 0); fs('#6B5B8C');
+    c.fillStyle = '#F1F0F4'; c.fillRect(L, -400, 600 - L, 1200); c.fillStyle = '#DDF0F8'; c.fillRect(600, -400, R - 600, 1200);
+    c.fillStyle = '#C3DDB5'; c.fillRect(600, 440, R - 600, 600); c.fillStyle = '#DCD2C6'; c.fillRect(L, 440, 600 - L, 600);
+    c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, 440); c.lineTo(R, 440); c.stroke();
+    rr(588, -400, 24, 490, 0); fs('#B9BCCB', 4);
     const op = moving && id === 'door' ? seg(t, .4, .72) : s.open;
     if (op < .05) { rr(590, 90, 20, 350, 3); fs(TEAL); circ(584, 280, 8, '#FFD23F', 4); }
     else { c.beginPath(); c.moveTo(600, 90); c.lineTo(600 + 96 * op, 112); c.lineTo(600 + 96 * op, 452); c.lineTo(600, 440); c.closePath(); fs(TEAL); circ(600 + 80 * op, 290, 8, '#FFD23F', 4); }
@@ -182,6 +178,22 @@ const Art = (() => {
     const ox = (W / k - crop[2]) / 2 - crop[0], oy = (H / k - crop[3]) / 2 - crop[1]; c.translate(ox, oy);
     const V = Object.assign({ from: o.to, id: null, t: 1, T: 0, mood: 'ok' }, o, { L: -ox - 5, R: W / k - ox + 5 });
     (o.sc === 'dress' ? hallway : kitchen)(V); c.restore();
+  }
+  /* ---- 結果だけの絵（見本と予想）。ロボットは描かない。320×220 ---- */
+  function result(ctx, W, H, sc, s) {
+    c = ctx; c.save(); c.clearRect(0, 0, W, H); const k = Math.min(W / 320, H / 220); c.scale(k, k); const L = -(W / k - 320) / 2 - 2, R = 322 - L; c.translate(-L - 2, (H / k - 220) / 2);
+    const line = y => { c.strokeStyle = '#9AA9B8'; c.lineWidth = 4; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); };
+    if (sc === 'tea') { line(186); if (s.spill) at(160, 186, () => puddle(s.cup ? 1.25 : 1.1)); if (s.cup) at(160, 186, () => cup(s.fill), 1.75); }
+    else if (sc === 'onigiri') {
+      line(190); const h = s.hand || s.noriHand, px = h ? 236 : 160, S = h ? .8 : 1.35;
+      at(px, 196, plate, h ? .85 : 1.35); if (s.plate) at(px, h ? 146 : 120, () => rice(s.plate), S);
+      if (h) { if (s.hand) at(84, 104, () => rice(s.hand), 1); [[30, 1], [138, -1]].forEach(([x, d]) => { c.lineCap = 'round'; [[INK, 26], [OR, 17]].forEach(q => { c.beginPath(); c.moveTo(x - d * 22, 214); c.quadraticCurveTo(x - d * 26, 160, x, 128); c.strokeStyle = q[0]; c.lineWidth = q[1]; c.stroke(); }); circ(x, 128, 18, s.noriHand ? '#1F3B35' : WH); }); }
+      if (s.drop) at(h ? 160 : 34, 190, ume, 1.1);
+    } else {
+      if (s.out) { c.fillStyle = '#DDF0F8'; c.fillRect(L, -300, R - L, 488); c.fillStyle = '#C3DDB5'; c.fillRect(L, 188, R - L, 400); } else { c.fillStyle = '#DCD2C6'; c.fillRect(L, 188, R - L, 400); }
+      line(188); at(92, 148, () => foot(s.feet), 1.55); at(214, 148, () => foot(s.feet), 1.55);
+    }
+    c.restore();
   }
   /* ---- カードの絵（100×100） ---- */
   const arrow = (x, y, r) => at(x, y, () => pf('M0 -20 V6 M-10 -4 L0 8 L10 -4', null, 7), 1, r || 0);
@@ -217,20 +229,21 @@ const Art = (() => {
   /* ---- つかいかた用 ---- */
   function finger(x, y, down) { at(x, y, () => { if (down) { c.globalAlpha = .4; circ(0, 0, 36, '#FFD23F', 0); c.globalAlpha = 1; } pf('M-11 8 Q-11 -8 0 -8 Q11 -8 11 8 V44 L38 52 Q50 56 47 70 L40 104 H-10 L-34 66 Q-38 54 -26 54 L-11 64 Z', '#FFE3CC'); }, down ? .95 : 1.05); }
   function ticket(id, x, y, on, S = 1) { at(x, y, () => { rr(-62, -72, 124, 148, 6); fs(on ? '#FFF1B0' : WH, on ? 8 : 5); c.save(); c.translate(-44, -66); c.scale(.88, .88); I[id](); c.restore(); c.fillStyle = INK; c.font = '700 18px "BIZ UDPGothic",sans-serif'; c.textAlign = 'center'; const w = CARDS[id][1].split(' '); w.length > 1 ? (c.fillText(w[0], 0, 44), c.fillText(w[1], 0, 65)) : c.fillText(w[0], 0, 55); }, S); }
-  function rail(x, y, w, n) { rr(x, y, w, 26, 6); fs('#9DB2BF'); for (let i = 0; i < n; i++) { const cx = x + w * (i + .5) / n; c.setLineDash([10, 9]); rr(cx - 62, y + 34, 124, 148, 6); fs('#E3EDF1', 3); c.setLineDash([]); } }
+  function rail(x, y, w, n) { rr(x, y, w, 26, 6); fs('#C5D0D6', 0); for (let i = 0; i < n; i++) { const cx = x + w * (i + .5) / n; c.setLineDash([10, 9]); rr(cx - 62, y + 34, 124, 148, 6); fs('#E3EDF1', 3); c.setLineDash([]); } }
   function sub(ctx, x, y, w, h, o) { ctx.save(); ctx.translate(x, y); rrc(ctx, w, h); ctx.save(); ctx.clip(); scene(ctx, w, h, o); ctx.restore(); c = ctx; rr(0, 0, w, h, 10); fs(null); ctx.restore(); c = ctx; }
+  function sub2(ctx, x, y, w, h, s) { ctx.save(); ctx.translate(x, y); rrc(ctx, w, h); ctx.fillStyle = WH; ctx.fill(); ctx.clip(); const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; result(cv.getContext('2d'), w * 2, h * 2, 'tea', s); ctx.drawImage(cv, 0, 0, w, h); ctx.restore(); c = ctx; at(x, y, () => { rr(0, 0, w, h, 10); fs(null, 4); }); }
   function rrc(ctx, w, h) { ctx.beginPath(); ctx.roundRect(0, 0, w, h, 10); }
   function movie(ids, T) { const r = World.run('tea', {}, ids), n = r.steps.length, k = Math.floor(T / 1.7); if (T < 0) return { sc: 'tea', to: r.init, T }; if (k >= n) return { sc: 'tea', to: r.end, T, mood: r.ok ? 'happy' : 'odd' }; const s = r.steps[k], t = cl((T - k * 1.7) / 1.5); return { sc: 'tea', from: s.from, to: s.to, id: s.id, t, T, k, mood: s.odd && t > .72 ? 'odd' : 'ok' }; }
   function howto(ctx, W, H, page, T) {
-    c = ctx; c.save(); c.fillStyle = '#E3EEF1'; c.fillRect(0, 0, W, H); const k = Math.min(W / 900, H / 500); c.translate((W - 900 * k) / 2, (H - 500 * k) / 2); c.scale(k, k);
+    c = ctx; c.save(); c.fillStyle = '#F4F7F8'; c.fillRect(0, 0, W, H); const k = Math.min(W / 900, H / 500); c.translate((W - 900 * k) / 2, (H - 500 * k) / 2); c.scale(k, k);
     if (page === 0) { const m = movie(['cup', 'tea'], (T % 6.4) - .6); sub(c, 330, 20, 550, 460, m); [['cup', 0], ['tea', 1]].forEach(([id, i]) => ticket(id, 170, 122 + i * 236, m.k === i, 1.25)); c.fillStyle = INK; pf('M170 226 V254 M158 243 L170 257 L182 243', null, 6); }
     if (page === 1) { const t = T % 5, a = seg(t, .9, 1.5), b = seg(t, 2.6, 3.2); rail(240, 40, 420, 2); ticket('cup', lerp(330, 345, a), lerp(380, 146, a)); ticket('tea', lerp(570, 555, b), lerp(380, 146, b));
       const f = t < 1.5 ? mix([450, 470], [345, 390], seg(t, 0, .7)) : mix([345, 390], [585, 390], seg(t, 1.6, 2.4)); finger(f[0], f[1], (t > .7 && t < 1.1) || (t > 2.4 && t < 2.8)); }
     if (page === 2) { const t = T % 4, on = t > 1.7; const g = World.run('tea', {}, ['cup', 'tea']).end, b = World.run('tea', {}, ['tea', 'cup']).end;
-      if (on) { rr(18, 68, 420, 344, 16); fs('#FFD23F'); } sub(c, 32, 82, 392, 316, { sc: 'tea', to: g, thumb: 1, T: 1, mood: 'happy' }); sub(c, 476, 82, 392, 316, { sc: 'tea', to: b, thumb: 1, T: 1, mood: 'odd' }); const f = mix([460, 440], [250, 330], seg(t, .4, 1.4)); finger(f[0], f[1], t > 1.6 && t < 2.1); }
+      if (on) { rr(18, 68, 420, 344, 16); fs('#FFD23F'); } sub2(c, 32, 82, 392, 316, g); sub2(c, 476, 82, 392, 316, b); const f = mix([460, 440], [250, 330], seg(t, .4, 1.4)); finger(f[0], f[1], t > 1.6 && t < 2.1); }
     if (page === 3) { const t = T % 6.6, m = movie(['cup', 'tea'], t - 1.6); sub(c, 250, 14, 400, 250, m); ticket('cup', 90, 140, m.k === 0, 1.15); ticket('tea', 810, 140, m.k === 1, 1.15); const d = t > 1 && t < 1.4; rr(270, 310 + (d ? 6 : 0), 360, 100, 20); fs('#17754B', 6); c.fillStyle = WH; c.font = '700 44px "BIZ UDPGothic",sans-serif'; c.textAlign = 'center'; c.fillText('うごかす', 478, 376 + (d ? 6 : 0)); pf(`M306 ${338 + (d ? 6 : 0)} L346 ${360 + (d ? 6 : 0)} L306 ${382 + (d ? 6 : 0)} Z`, WH, 0); if (t < 2) { const f = mix([700, 440], [560, 384], seg(t, 0, .9)); finger(f[0], f[1], d); } }
     if (page === 4) { const t = T % 6, a = seg(t, 2, 2.9), fixed = t > 3.2; const g = World.run('tea', {}, fixed ? ['cup', 'tea'] : ['tea', 'cup']).end; sub(c, 440, 40, 430, 400, { sc: 'tea', to: g, thumb: 1, T: t, mood: fixed ? 'happy' : 'odd' }); rail(20, 100, 380, 2); ticket('tea', lerp(115, 305, a), 206 - Math.sin(a * Math.PI) * 30); ticket('cup', lerp(305, 115, a), 206 + Math.sin(a * Math.PI) * 40); if (t > 1.2 && t < 3.2) finger(lerp(115, 305, a) + 10, 236 - Math.sin(a * Math.PI) * 30, a > 0 && a < 1); }
     c.restore();
   }
-  return { scene, icon, device, howto };
+  return { scene, result, icon, device, howto };
 })();

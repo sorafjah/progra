@@ -82,11 +82,12 @@ const World = (() => {
       unfinished: s => 'まだ {外|そと}に {出|で}ていません。'
     }
   };
+  const look = { tea: s => [s.cup, s.fill, s.spill], onigiri: s => [s.hand, s.noriHand, s.drop, s.plate], dress: s => [s.feet, s.out] };
   function run(scene, opts, ids) {
     const w = S[scene]; let s = w.init(opts); const steps = [];
     ids.forEach(id => { const from = copy(s); const r = w.act(s, id); steps.push({ id, from, to: copy(s), say: r[0], odd: !!r[1] }); });
     return { init: w.init(opts), steps, end: copy(s), ok: !!w.ok(s, opts && opts.goal || {}), oddAt: steps.findIndex(x => x.odd),
-      key: JSON.stringify(s), unfinished: w.unfinished(s) };
+      key: JSON.stringify(look[scene](s)), unfinished: w.unfinished(s) };
   }
   return { run, init: (sc, o) => S[sc].init(o) };
 })();

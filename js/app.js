@@ -41,7 +41,7 @@
 
   /* ---- つかいかた ---- */
   const HOW = [
-    ['ロボットの「ジュンボ」です', 'カードに {書|か}いてある とおりに、{動|うご}きます。'],
+    ['ロボットの「ロボタ」です', 'カードに {書|か}いてある とおりに、{動|うご}きます。'],
     ['ならべる', '{下|した}の カードを タップします。{上|うえ}に {順番|じゅんばん}に ならびます。'],
     ['{予想|よそう}する', '{動|うご}かすと、どうなるかな？ {絵|え}を {一|ひと}つ えらびます。'],
     ['{動|うご}かす', 'カードが {順番|じゅんばん}に {光|ひか}って、ロボットが {動|うご}きます。'],
@@ -49,7 +49,7 @@
   ];
   function howto(back) {
     let p = 0;
-    over.innerHTML = `<div class="veil"><section class="how" role="dialog" aria-modal="true" aria-label="つかいかた"><header><ol class="tabs">${HOW.map((h, i) => `<li><button data-p="${i}">${i ? `<b>${i}</b>` : ''}<span>${R(i ? h[0] : 'ロボット')}</span></button></li>`).join('')}</ol></header><canvas></canvas><div class="htext"></div><footer><button class="sub" id="hprev">もどる</button><button class="go" id="hnext"></button></footer></section></div>`;
+    over.innerHTML = `<div class="veil"><section class="how" role="dialog" aria-modal="true" aria-label="つかいかた"><header><ol class="tabs">${HOW.map((h, i) => `<li><button data-p="${i}" aria-label="${plain(h[0])}"></button></li>`).join('')}</ol></header><canvas></canvas><div class="htext"></div><footer><button class="sub" id="hprev">もどる</button><button class="go" id="hnext"></button></footer></section></div>`;
     let base = 0, nowT = 0; const end = () => { hush(); over.innerHTML = ''; st.seen = true; save(); back && back(); };
     const draw = () => { base = nowT; $('.htext').innerHTML = `<h2>${R(HOW[p][0])}</h2><p>${R(HOW[p][1])}</p>${say(HOW[p][0] + '。' + HOW[p][1])}`; $$('.tabs button').forEach((b, i) => { b.classList.toggle('on', i === p); b.setAttribute('aria-current', i === p ? 'step' : 'false'); }); $('#hprev').innerHTML = p ? 'もどる' : 'とじる'; $('#hnext').innerHTML = p === HOW.length - 1 ? 'やってみる' : 'つぎへ'; auto(HOW[p][0] + '。' + HOW[p][1]); };
     draw(); live.push({ cv: $('.how canvas'), draw: (x, w, h, T) => { nowT = T; if (!base) base = T; Art.howto(x, w, h, p, Math.max(0, T - base)); } });
@@ -62,9 +62,10 @@
   function home() {
     show(`<header class="bar"><button class="back" id="b">もどる</button><h1>どれを やる？</h1><button class="sub sm" id="how">つかいかた</button></header>
     <main class="home"><div class="lv" role="group" aria-label="むずかしさ">${LV.map((l, i) => `<button data-l="${i}" aria-pressed="${st.level === i}">${l}</button>`).join('')}</div>
-    <div class="chs">${CHAPTERS.map((c, ci) => `<section class="ch"><canvas data-ch="${ci}"></canvas><h2><b>${ci + 1}</b><span>${R(c.name)}</span></h2><p>${R(c.lead)}</p><div class="ps">${c.problems.map((p, pi) => `<button data-go="${ci},${pi}" class="${isDone(ci, pi) ? 'done' : ''}" aria-label="${ci + 1}の${pi + 1}${isDone(ci, pi) ? ' できた' : ''}">${pi + 1}${isDone(ci, pi) ? '<i></i>' : ''}</button>`).join('')}<button class="end" data-br="${ci}">まとめ</button></div></section>`).join('')}</div></main>`);
+    <div class="chs">${CHAPTERS.map((c, ci) => `<section class="ch"><canvas data-ch="${ci}"></canvas><h2><b>${ci + 1}</b><span>${R(c.name)}</span></h2><div class="ps">${c.problems.map((p, pi) => `<button data-go="${ci},${pi}" class="${isDone(ci, pi) ? 'done' : ''}" aria-label="${ci + 1}の${pi + 1}${isDone(ci, pi) ? ' できた' : ''}">${pi + 1}${isDone(ci, pi) ? '<i></i>' : ''}</button>`).join('')}<button class="end" data-br="${ci}">まとめ</button></div></section>`).join('')}</div></main>`);
+    const nx = $$('[data-go]').find(b => !b.classList.contains('done')); if (nx) nx.classList.add('next');
     const pics = [['tea', {}, ['tea', 'cup']], ['onigiri', { goal: {} }, ['rice', 'ume', 'nigiru', 'nori', 'plate']], ['dress', {}, ['shoe', 'sock']]];
-    const dr = () => $$('[data-ch]').forEach(cv => still(cv, (x, w, h) => { const [sc, o, ids] = pics[cv.dataset.ch]; Art.scene(x, w, h, { sc, to: World.run(sc, o, ids).end, thumb: 1, T: 1, mood: cv.dataset.ch === '1' ? 'happy' : 'odd' }); })); dr(); stills.push(dr);
+    const dr = () => $$('[data-ch]').forEach(cv => still(cv, (x, w, h) => { const [sc, o, ids] = pics[cv.dataset.ch]; Art.result(x, w, h, sc, World.run(sc, o, ids).end); })); dr(); stills.push(dr);
     on('#b', title); on('#how', () => howto()); on('[data-l]', b => { st.level = +b.dataset.l; save(); $$('[data-l]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.put(); });
     on('[data-go]', b => { const [c, p] = b.dataset.go.split(',').map(Number); SFX.put(); play(c, p); }); on('[data-br]', b => bridge(+b.dataset.br));
   }
@@ -88,19 +89,19 @@
   const cardHTML = (c, cls = '', at = '') => `<button class="card ${cls}" data-k="${c.k}" ${at}><canvas data-icon="${c.id}"></canvas><span>${CARDS[c.id][0].split(' ').map(w => `<em>${R(w)}</em>`).join(' ')}</span></button>`;
   function play(ci, pi) {
     G = setup(ci, pi); const ch = CHAPTERS[ci], p = G.p;
-    show(`<div class="play"><header class="bar"><button class="back" id="b">もどる</button><h1>${R(p.title)}</h1><span class="cnt">${pi + 1} / ${ch.problems.length}</span><button class="q" id="how" aria-label="つかいかた">？</button></header>
-    <div class="stage"><canvas id="stage"></canvas></div><aside><figure><canvas id="goal"></canvas><figcaption>${R('{見本|みほん}')}</figcaption></figure><div class="msg" id="msg" aria-live="polite"></div></aside>
+    show(`<div class="play" data-mode="edit"><header class="bar"><button class="back" id="b">もどる</button><span class="cnt" role="img" aria-label="${ch.problems.length}の うち ${pi + 1}">${ch.problems.map((_, i) => `<i class="${i === pi ? 'on' : ''}"></i>`).join('')}</span><button class="q" id="how" aria-label="つかいかた">？</button></header>
+    <div class="stage"><canvas id="stage"></canvas><figure><figcaption>${R('{見本|みほん}')}</figcaption><canvas id="goal"></canvas></figure></div><div class="msg" id="msg" aria-live="polite"></div>
     <div class="rail" id="rail"></div><div class="ctl" id="ctl"></div></div>`);
-    const goal = () => still($('#goal'), (x, w, h) => Art.scene(x, w, h, { sc: p.scene, to: goalRes().end, thumb: 1, T: 1, mood: 'happy' })); goal(); stills.push(goal);
+    G.goal = () => $('#goal') && still($('#goal'), (x, w, h) => Art.result(x, w, h, p.scene, goalRes().end)); stills.push(() => G.goal());
     live.push({ cv: $('#stage'), draw: drawStage });
     on('#b', home); on('#how', () => { if (G.mode !== 'run') howto(); });
-    message(p.hint); draw(); auto(p.hint);
+    message(p.title); draw(); auto(p.title);
   }
   const OK = { tea: ['cup', 'cap', 'tea'] };
   function goalRes() { const p = G.p, a = p.scene === 'tea' ? OK.tea.filter(x => x !== 'cap' || p.opts && p.opts.cap) : p.answer; return World.run(p.scene, p.opts, a); }
   function message(s, cls = '') { G.msg = s; $('#msg').className = 'msg ' + cls; $('#msg').innerHTML = `<p>${R(s)}</p>${say(s)}`; }
   function drawStage(x, w, h, T, dt) {
-    const o = { sc: G.p.scene, T };
+    if (G.mode === 'edit') return; const o = { sc: G.p.scene, T, use: G.cards.map(c => c.id) };
     if (G.at < 0 || !G.res) { o.to = World.init(G.p.scene, G.p.opts); }
     else {
       const s = G.res.steps[G.at]; if (G.t < 1) { G.t = Math.min(1, G.t + dt / (st.slow ? 2.6 : 1.7) * (G.fast || 1)); if (s.odd && !G.snd && G.t > .72) { G.snd = 1; SFX.odd(); } if (G.t >= 1) setTimeout(landed); }
@@ -111,18 +112,17 @@
   }
   const railIdx = () => G.rail.map((k, i) => k === null ? -1 : i).filter(i => i >= 0);
   function draw() {
-    const cur = G.at >= 0 && G.res ? railIdx()[G.at] : -1, ed = G.mode === 'edit';
-    $('#rail').innerHTML = G.rail.map((k, i) => `<div class="slot" data-i="${i}"><b>${i + 1}</b>${k === null ? '<div class="hole"></div>' : cardHTML(G.cards[k], (i === cur ? 'on ' : '') + (i === G.flag ? 'flag' : ''), `data-r="${i}"`)}</div>`).join('');
+    const cur = G.at >= 0 && G.res && G.mode === 'run' ? railIdx()[G.at] : -1, ed = G.mode === 'edit', hole = ed ? G.rail.indexOf(null) : -1; $('.play').dataset.mode = G.mode;
+    $('#rail').innerHTML = G.rail.map((k, i) => `<div class="slot" data-i="${i}"><b>${i + 1}</b>${k === null ? `<div class="hole ${i === hole ? 'nexth' : ''}"></div>` : cardHTML(G.cards[k], (i === cur ? 'on ' : '') + (i === G.flag ? 'flag' : ''), `data-r="${i}"`)}</div>`).join('');
     const c = $('#ctl');
     if (ed) c.innerHTML = `<div class="tray">${G.tray.filter(k => !G.home0.has(k) || !G.rail.includes(k)).map(k => G.rail.includes(k) ? '<div class="gone"></div>' : cardHTML(G.cards[k], '', 'data-t="1"')).join('')}</div><button class="go run" id="run" ${railIdx().length ? '' : 'disabled'}>${R('{動|うご}かす')}</button>`;
-    else if (G.mode === 'run') c.innerHTML = `<p class="wait">${R('ロボットを よく {見|み}よう')}</p>`;
+    else if (G.mode === 'run') c.innerHTML = '';
     else {
-      const n = G.res.steps.length, nav = `<div class="nav"><button class="sub" id="pv" ${G.at < 0 ? 'disabled' : ''}>◀ ${R('{一|ひと}つ {前|まえ}')}</button><button class="sub" id="nx" ${G.at >= n - 1 ? 'disabled' : ''}>${R('{一|ひと}つ {先|さき}')} ▶</button></div>`;
-      c.innerHTML = G.mode === 'clear' ? `${nav}<button class="sub" id="again">${R(G.p.more ? 'ほかの {順番|じゅんばん}も ためす' : 'もう{一回|いっかい}')}</button><button class="go" id="next">つぎへ</button>` : `${nav}<button class="go fixb" id="fix">${R('{直|なお}す')}</button>`;
+      c.innerHTML = G.mode === 'clear' ? `<button class="sub" id="again">${R(G.p.more ? 'ほかの {順番|じゅんばん}も ためす' : 'もう{一回|いっかい}')}</button><button class="go" id="next">つぎへ</button>` : G.mode === 'find' ? '' : `<button class="go" id="fix">${R('{直|なお}す')}</button>`;
     }
-    icons($('#rail')); icons(c); $('.play').dataset.mode = G.mode;
-    on('#run', () => { hush(); SFX.put(); st.predict ? predict() : start(); }); on('#pv', () => goStep(G.at - 1)); on('#nx', () => goStep(G.at + 1));
-    on('#fix', () => { G.mode = 'edit'; G.at = -1; G.res = null; G.fixes++; message(G.flag >= 0 ? '「？」の カードの まわりを {見|み}てみよう。{一|ひと}つ {直|なお}したら、{動|うご}かして たしかめよう。' : 'カードを {直|なお}したら、{動|うご}かして たしかめよう。'); draw(); auto(G.msg); });
+    icons($('#rail')); icons(c); G.goal();
+    on('#run', () => { hush(); SFX.put(); st.predict ? predict() : start(); });
+    on('#fix', () => { G.mode = 'edit'; G.at = -1; G.res = null; G.fixes++; message(G.p.hint); draw(); auto(G.msg); });
     on('#again', () => { const a = G.ci, b = G.pi; play(a, b); }); on('#next', () => { SFX.put(); G.pi + 1 < CHAPTERS[G.ci].problems.length ? play(G.ci, G.pi + 1) : bridge(G.ci); });
     bind();
   }
@@ -163,7 +163,7 @@
     if (G.mode === 'find') {
       const s = G.res.steps[n]; G.at = n; G.t = 0; G.snd = 0;
       if (n === G.res.oddAt) { G.found = true; G.flag = from; G.mode = 'review'; draw(); message('{見|み}つけた！ ' + s.say, 'good'); auto(G.msg); SFX.ok(); }
-      else { draw(); message(n < G.res.oddAt ? 'ここは まだ だいじょうぶ。もう{少|すこ}し {先|さき}を {見|み}よう。' : 'もっと {前|まえ}で へんに なっているよ。'); auto(G.msg); }
+      else { draw(); message(n < G.res.oddAt ? 'ここは だいじょうぶ。もっと {後|あと}の カードだよ。' : 'もっと {前|まえ}の カードだよ。'); auto(G.msg); }
       return;
     }
     goStep(n);
@@ -174,14 +174,14 @@
     const ids = usedIds(), p = G.p, real = World.run(p.scene, p.opts, ids), opts = [real], keys = new Set([real.key]); const goal = goalRes();
     const add = r => { if (!keys.has(r.key)) { keys.add(r.key); opts.push(r); } }; add(goal);
     for (let i = 0; i < 60 && opts.length < (st.level === 0 ? 2 : 3); i++) add(World.run(p.scene, p.opts, shuffle([...ids]).slice(0, Math.max(1, ids.length - (i > 20 ? 1 : 0)))));
-    shuffle(opts); const q = 'このまま {動|うご}かすと、{最後|さいご}は どうなる？';
-    over.innerHTML = `<div class="veil"><section class="pred" role="dialog" aria-modal="true" aria-label="予想"><h2><span>${R(q)}</span>${say(q)}</h2><div class="opts n${opts.length}">${opts.map((o, i) => `<button data-o="${i}" aria-label="絵 ${i + 1}"><canvas></canvas></button>`).join('')}</div><footer><button class="sub" id="px">もどる</button><button class="sub" id="ps">${R('{分|わ}からない。{見|み}てみたい')}</button></footer></section></div>`;
-    const dr = () => $$('.opts canvas').forEach((cv, i) => still(cv, (x, w, h) => Art.scene(x, w, h, { sc: p.scene, to: opts[i].end, thumb: 1, T: 1, mood: 'ok' }))); dr(); stills.push(dr);
+    shuffle(opts); const q = '{動|うご}かすと、どうなる？';
+    over.innerHTML = `<div class="veil"><section class="pred" role="dialog" aria-modal="true" aria-label="予想"><h2><span>${R(q)}</span>${say(q)}</h2><div class="opts n${opts.length}">${opts.map((o, i) => `<button data-o="${i}" aria-label="絵 ${i + 1}"><canvas></canvas></button>`).join('')}</div><footer><button class="sub" id="px">もどる</button><button class="sub" id="ps">${R('{分|わ}からない')}</button></footer></section></div>`;
+    const dr = () => $$('.opts canvas').forEach((cv, i) => still(cv, (x, w, h) => Art.result(x, w, h, p.scene, opts[i].end))); dr(); stills.push(dr);
     auto(q); on('[data-o]', b => { over.innerHTML = ''; G.pred = opts[b.dataset.o].key; SFX.put(); start(); }); on('#ps', () => { over.innerHTML = ''; G.pred = null; start(); }); on('#px', () => { over.innerHTML = ''; hush(); });
   }
   /* ---- 実行 ---- */
   function start() { hush(); G.res = World.run(G.p.scene, G.p.opts, usedIds()); G.mode = 'run'; G.runs++; G.flag = -1; G.found = false; stepTo(0); }
-  function stepTo(i) { G.at = i; G.t = 0; G.snd = 0; draw(); const c = CARDS[G.res.steps[i].id][0]; message('「' + c + '」'); SFX.step(); auto(c); }
+  function stepTo(i) { G.at = i; G.t = 0; G.snd = 0; draw(); const c = CARDS[G.res.steps[i].id][0]; message(c); SFX.step(); auto(c); }
   function landed() {
     if (G.mode !== 'run') return; const g = G, s = G.res.steps[G.at]; message(s.say, s.odd ? 'odd' : ''); if (s.odd) auto(s.say);
     setTimeout(() => { if (G !== g || g.mode !== 'run' || !$('#stage')) return; g.at + 1 < g.res.steps.length ? stepTo(g.at + 1) : finish(); }, (s.odd ? 1500 : 650) * (st.slow ? 1.5 : 1) / (G.fast || 1));
@@ -191,10 +191,10 @@
     if (r.ok) { G.mode = 'clear'; st.done[CHAPTERS[G.ci].id + G.pi] = 1; save(); m = hit + (G.fixes ? `${G.fixes}{回|かい} {直|なお}して、できました！` : '{見本|みほん}と {同|おな}じに できました！'); if (r.oddAt >= 0) { G.flag = railIdx()[r.oddAt]; m += ' 「？」の カードは、なくても できるかな？'; } draw(); message(m, 'good'); SFX.ok(); }
     else if (r.oddAt >= 0) {
       const show = !CHAPTERS[G.ci].fix || st.level === 0;
-      if (show) { G.mode = 'review'; G.flag = railIdx()[r.oddAt]; m = hit + 'カードの とおりに {動|うご}いたら、「？」で へんに なったよ。'; }
-      else { G.mode = 'find'; m = hit + 'どの カードで へんに なった？ {上|うえ}の カードを タップしよう。'; }
+      if (show) { G.mode = 'review'; G.flag = railIdx()[r.oddAt]; m = hit + '「？」で へんに なったよ。'; }
+      else { G.mode = 'find'; m = 'どの カードで へんに なった？'; }
       draw(); message(m);
-    } else { G.mode = 'review'; m = hit + 'カードの とおりに {動|うご}きました。' + r.unfinished; draw(); message(m); }
+    } else { G.mode = 'review'; m = hit + r.unfinished; draw(); message(m); }
     auto(m);
   }
   /* ---- まとめ ---- */
@@ -212,7 +212,7 @@
     <section><h2>設定</h2>${sw('predict', '動かす前に予想する', '結果の絵を選んでから動かします。急ぐときや負担が大きいときは切ってください。')}${sw('read', '自動で読み上げる', '切っていても、スピーカーのボタンで読み上げます。')}${sw('slow', 'ロボットをゆっくり動かす', '')}${sw('sound', '効果音', '')}
     <p><b>難しさ</b>は、問題を選ぶ画面で切りかえます。「かんたん」は途中までカードが並び、へんになった所をアプリが示します。「チャレンジ」はいらないカードや、直す所が増えます。</p><button class="sub" id="reset">「できた」の印を全部消す</button></section>
     <section><h2>ねらいと問いかけ</h2><dl><dt>1　ロボットに会う</dt><dd>機械は、人が決めたとおりに動くと気づく。あいまいな言葉では伝わらないと知る。<br>「ロボットがまちがえたのかな。カードがまちがえたのかな。」</dd><dt>2　じゅんばん</dt><dd>仕事を小さく分け、見通しを持って順番を決める。<br>「次はどうなると思う？」「ほかの順番でもできる？」</dd><dt>3　直す</dt><dd>失敗の場所を見つけ、一つずつ直して確かめる。<br>「どこまではうまくいっていた？」「一つだけ変えるなら、どれ？」</dd></dl></section>
-    <section><h2>授業で使うとき</h2><p>わざと失敗する並べ方も、どんどん試せます。失敗しても減点や「×」は出ません。動かしたあとに「一つ前」「一つ先」で、1手ずつ見返せます。</p><p>アプリの中でできたことが、そのまま生活につながるとはかぎりません。「まとめ」の「話してみよう」で、身のまわりのことと結びつける時間をとってください。</p><p>名前の入力はなく、記録（できた印と設定）はこの端末の中にだけ残ります。外には送りません。</p></section></main>`);
+    <section><h2>授業で使うとき</h2><p>わざと失敗する並べ方も、どんどん試せます。失敗しても減点や「×」は出ません。動かしたあとに上のカードをタップすると、その1手だけを見返せます。</p><p>アプリの中でできたことが、そのまま生活につながるとはかぎりません。「まとめ」の「話してみよう」で、身のまわりのことと結びつける時間をとってください。</p><p>名前の入力はなく、記録（できた印と設定）はこの端末の中にだけ残ります。外には送りません。</p></section></main>`);
     on('#b', title); $$('[data-s]').forEach(i => i.addEventListener('change', () => { st[i.dataset.s] = i.checked; save(); }));
     let armed = 0; on('#reset', b => { if (!armed) { armed = 1; b.textContent = 'もう一度おすと消えます'; return; } st.done = {}; save(); armed = 0; b.textContent = '消しました'; });
   }
